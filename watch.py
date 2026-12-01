@@ -249,7 +249,8 @@ def _col(df, sym):
         return None
 
 
-def fetch(symbols, daily_cache, t0, df=None):
+def fetch(symbols, daily_cache, t0, df=None, extra=None, prevs=None):
+    """extra: {기호: [[datetime, 값]]} 야후보다 최신 시세(네이버 한국 실시간)를 뒤에 이어 붙임, prevs: {기호: 전일 종가}"""
     """→ ({기호: move}, 일봉 캐시, {기호: quote}). 일봉은 30분마다, 2분봉은 매번."""
     import yfinance as yf
     syms = sorted(set(symbols))
@@ -267,19 +268,29 @@ def fetch(symbols, daily_cache, t0, df=None):
     if df is None:
         df = yf.download(syms, period="2d", interval="1m", prepost=True, group_by="ticker", auto_adjust=False, progress=False, threads=True)
     out, quotes = {}, {}
+    extra, prevs = extra or {}, prevs or {}
     for s in syms:
         ser = _col(df, s)
-        if ser is None or not len(ser) or s not in daily_cache["d"]:
+        if s not in daily_cache["d"] or ((ser is None or not len(ser)) and not extra.get(s)):
             continue
-        idx = ser.index if ser.index.tz is not None else ser.index.tz_localize("UTC")
-        idx = idx.tz_convert(exch_tz(s))          # 프리·정규·애프터 판단은 거래소 시각으로
-        pts = list(zip(idx.to_pydatetime(), [float(v) for v in ser.values]))
+        pts = []
+        if ser is not None and len(ser):
+            idx = ser.index if ser.index.tz is not None else ser.index.tz_localize("UTC")
+            idx = idx.tz_convert(exch_tz(s))          # 프리·정규·애프터 판단은 거래소 시각으로
+            pts = list(zip(idx.to_pydatetime(), [float(v) for v in ser.values]))
+        if extra.get(s):
+            last_ts = pts[-1][0] if pts else None
+            pts += [(ts, v) for ts, v in extra[s] if last_ts is None or ts > last_ts]
         m = move(s, daily_cache["d"][s], pts)
         if m:
+            if prevs.get(s):
+                m["prev"] = prevs[s]
             out[s] = m
         try:
             q = quote(s, daily_cache["d"][s], pts)
             if q:
+                if prevs.get(s) and q.get("sess") == "reg":
+                    q["reg"] = round((q["last"] / prevs[s] - 1) * 100, 2)
                 quotes[s] = q
         except Exception:
             pass

@@ -35,8 +35,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bundle_lib as BL  # noqa: E402
 import gh_sched as S  # noqa: E402
 import watch as W  # noqa: E402
+import naver as NV  # noqa: E402
 
-VERSION = "2026-11-12.1"
+VERSION = "2026-12-01.1"
 KST = timezone(timedelta(hours=9))
 HOME = Path(os.environ.get("DONI_HOME", "/opt/doni-live"))
 WORK = HOME / "push"
@@ -246,6 +247,7 @@ def main():
     wst = st.get("watch", {})                     # 급변 알림 상태 (보낸 단계·30분 쿨다운·종목 코드 해석)
     wst.setdefault("resolved", {})
     u2 = st.get("us2y", {"date": "", "pts": []})
+    nser, ninfo = {}, {"ok": 0, "err": ""}          # 네이버 한국 실시간 (분 단위로 쌓음)
     winfo, daily, quotes = {"conf": "아직", "n": 0, "bad": []}, {}, []
     def run_token():
         if env.get("GH_RUN_TOKEN"):
@@ -303,6 +305,9 @@ def main():
                         announced.add(k)
                         if et and n - et < timedelta(hours=3) and e["imp"] in ("H", "M"):   # 오래된 것은 알림 없이 기록만
                             msg = alert_text(e)
+                            late = int((n - et).total_seconds() // 60)
+                            if late >= 10:
+                                msg += f"\n⏱ 발표 {late}분 뒤 확인 (야후 경제 캘린더 반영이 늦음)"
                             if (CONF["c"] or {}).get("macro", True):
                                 tg(env, msg)
                             alerts = (alerts + [{"at": n.strftime("%m-%d %H:%M"), "k": k, "type": "macro", "text": msg}])[-40:]
@@ -331,6 +336,23 @@ def main():
                 df = download_1m([t[0] for t in BL.INTRA] + wsyms)
                 intra = intraday(df)
                 t_intra = t0
+                nv = {}
+                try:
+                    nv = NV.fetch([t[0] for t in BL.INTRA] + wsyms)
+                    NV.accumulate(nser, nv)
+                    ninfo = {"ok": len(nv), "err": "", "at": now().strftime("%H:%M")}
+                except Exception as e:
+                    ninfo = {"ok": 0, "err": f"{type(e).__name__}: {str(e)[:80]}", "at": now().strftime("%H:%M")}
+                # 타임라인: 코스피·코스닥은 야후(약 20분 지연) 뒤에 네이버 실시간을 이어 붙임
+                for sym, key, name, kind in BL.INTRA:
+                    if sym in nser and key in intra["s"]:
+                        lastm = intra["s"][key][-1][0]
+                        for ts, v in nser[sym]:
+                            w = ts - timedelta(hours=8)
+                            mm = w.hour * 60 + w.minute
+                            if w.strftime("%Y-%m-%d") == intra["date"] and mm > lastm:
+                                intra["s"][key].append([mm, round(v, 4)])
+                                lastm = mm
                 try:
                     p2 = us2y_point()
                     if p2:
@@ -344,7 +366,8 @@ def main():
                     intra["s"]["US2Y"] = u2["pts"]
                     intra["names"]["US2Y"] = ["미 2년", "rate"]
                 changed = True
-                data, daily, qts = W.fetch(wsyms, daily, t0, df=df)
+                data, daily, qts = W.fetch(wsyms, daily, t0, df=df, extra=nser,
+                                           prevs={k: q["prev"] for k, q in nv.items() if q.get("prev")})
                 quotes = [{"n": n, "s": sym, **qts[sym]} for k, sym, n, g in tl if k.startswith("W:") and sym in qts]
                 winfo["n"], winfo["live"] = len(tl), sum(1 for x in tl if x[1] in data)
                 if watch_on:
@@ -360,7 +383,7 @@ def main():
                           "intra_date": intra.get("date"), "events": len(events), "hot": hot,
                           "actuals": sum(1 for e in events if e.get("actual")), "error": last_err,
                           "alert_conf": winfo.get("conf"), "watching": winfo.get("n", 0), "tg": tg_status(),
-                          "sched": sch.status()}
+                          "sched": sch.status(), "naver": ninfo}
                 push(env, box, live, status)
                 t_push = t0
                 STATE.write_text(json.dumps({"announced": sorted(announced)[-500:], "alerts": alerts, "watch": wst, "us2y": u2}, ensure_ascii=False))
