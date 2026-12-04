@@ -60,6 +60,9 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92
 .brand small{display:block;font:400 11px/1.3 var(--f-mono);color:var(--muted);letter-spacing:.02em}
 .top .sp{flex:1}
 .icon-btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.srcsel{border:1px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:999px;padding:6px 10px;font:600 13px/1.2 var(--f-body);max-width:46vw;cursor:pointer}
+.srcsel[hidden]{display:none}
+@media (max-width:620px){ .top{flex-wrap:wrap} .srcsel{order:9;flex:1 1 100%;max-width:none;margin-top:6px} }
 .icon-btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .mk-btn{text-decoration:none;color:var(--ink);font-weight:600}
 .runbtn{font-size:15px;line-height:1;padding:5px 10px;font-variant-numeric:tabular-nums}
@@ -205,6 +208,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
   <header>
     <div class="top">
       <h1 class="brand">Must See<small id="updated"></small></h1>
+      <select class="srcsel" id="srcSel" aria-label="보는 곳" hidden></select>
       <span class="sp"></span>
       <button class="icon-btn runbtn" id="runBtn" type="button" aria-label="텔레그램에서 지금 가져오기" title="텔레그램에서 지금 가져오기">↻</button>
       <a class="icon-btn mk-btn" id="marketBtn" href="market.html">마켓</a>
@@ -260,6 +264,8 @@ const SS = { get(k){ try { return sessionStorage.getItem(k); } catch { return nu
 const WEEK = "일월화수목금토";
 const enc = new TextEncoder(), dec = new TextDecoder();
 let key = null, meta = null, index = null;
+let msIndex = null, chList = [], srcMode = "ms";   // 보는 곳: Must See 또는 채널 모음 (ch:<번호>)
+const SRC_LS = "mustsee.src.v1";
 let cur = { day: null, ch: "all" };
 const dayCache = new Map(), blobCache = new Map();
 
@@ -292,7 +298,7 @@ async function useRaw(raw){
 }
 
 // 새 화면이 올라갔는데 기기가 예전 화면을 저장해두고 있으면, 주소를 살짝 바꿔 새로 불러온다
-const VIEWER_VERSION = "fe0ebe2f6c24";
+const VIEWER_VERSION = "50d92c8e0e7d";
 function needsUpdate(latest){
   if (!latest || latest === VIEWER_VERSION) return false;
   const tried = new URLSearchParams(location.search).get("v");
@@ -348,16 +354,42 @@ $("lockBtn").addEventListener("click", () => {
 });
 
 async function start(){
-  index = await openJSON("data/index.bin");
+  index = msIndex = await openJSON("data/index.bin");
   $("lock").hidden = true; $("app").hidden = false;
   $("updated").textContent = index.updated ? "업데이트 " + index.updated : "";
   await initStars();
+  try { chList = (await openJSON("data/chan.bin")).channels || []; } catch { chList = []; }
+  const sel = $("srcSel"); sel.textContent = "";
+  if (chList.length){
+    sel.append(new Option("Must See", "ms"));
+    for (const c of chList) sel.append(new Option(`${c.name} · ${c.n.toLocaleString()}건`, c.key));
+    sel.hidden = false;
+    const want0 = store.get(SRC_LS);
+    if (want0 && want0 !== "ms" && chList.some(c => c.key === want0)){ sel.value = want0; return switchSrc(want0, true); }
+  }
   const want = decodeURIComponent(location.hash.slice(1));
   const d = index.days.find(x => x.date === want) || index.days[0];
   if (!d){ $("main").innerHTML = '<p class="empty">아직 모아둔 글이 없어요.<br>텔레그램 Must See 채널에 글을 전달하면 1시간 안에 여기에 나타나요.</p>'; return; }
   initDates(); wk = mondayOf(d.date);
   if (want === "starred") showStarred(); else showDay(d.date);
 }
+
+/* 보는 곳 바꾸기: Must See ↔ 채널 모음. 날짜·달력·검색·★·형광펜은 고른 곳 기준 */
+function switchSrc(mode, keepHash){
+  const ch = chList.find(c => c.key === mode);
+  srcMode = ch ? mode : "ms"; store.set(SRC_LS, srcMode);
+  index = ch ? { updated: msIndex.updated, days: ch.days, channels: [] } : msIndex;
+  dayCache.clear(); closeSearch(); closeCal();
+  $("pdfBtn").hidden = !!ch;
+  document.querySelector(".brand").firstChild.textContent = ch ? "채널" : "Must See";
+  initDates();
+  const want = keepHash ? decodeURIComponent(location.hash.slice(1)) : "";
+  const d = index.days.find(x => x.date === want) || index.days[0];
+  if (!d){ $("main").innerHTML = '<p class="empty">아직 모은 글이 없어요. 처음 모으는 중이면 다음 수집 때 나타나요.</p>'; $("wkDays").textContent = ""; return; }
+  wk = mondayOf(d.date);
+  if (want === "starred") showStarred(); else showDay(d.date);
+}
+$("srcSel").addEventListener("change", e => switchSrc(e.target.value));
 
 // ---------------------------------------------------------------- 중요 표시
 // stars: { 메시지번호: {d: 날짜, t: 표시한 시각} }
@@ -961,7 +993,7 @@ function renderItem(it, hl, flat){
   dt.textContent = it.orig ? "원글 " + it.orig.slice(5).replace("-", "/") : "작성 " + it.time;
   m.append(dt);
   if (it.orig_link){ const a = document.createElement("a"); a.href = it.orig_link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "원문 ↗"; m.append(a); }
-  const a2 = document.createElement("a"); a2.href = it.link; a2.target = "_blank"; a2.rel = "noopener"; a2.textContent = "Must See ↗"; m.append(a2);
+  const a2 = document.createElement("a"); a2.href = it.link; a2.target = "_blank"; a2.rel = "noopener"; a2.textContent = it.cid ? "텔레그램 ↗" : "Must See ↗"; m.append(a2);
   const on = !!stars[it.id];
   const st = document.createElement("button"); st.type = "button"; st.className = "star"; st.dataset.id = it.id;
   st.setAttribute("aria-pressed", on); st.setAttribute("aria-label", on ? "중요 표시 해제" : "중요 표시");
