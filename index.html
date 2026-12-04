@@ -188,6 +188,73 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .hlbar .b{display:flex;gap:6px;justify-content:flex-end}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;z-index:30}
 @media (prefers-reduced-motion: no-preference){.it{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(3px)}}}
+/* PDF 만들기: 조건 고르는 창 + 미리보기(인쇄 → PDF로 저장) */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(10,16,14,.45);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.sheet{align-items:center}}
+.sh-box{background:var(--paper);color:var(--ink);width:min(560px,100%);max-height:min(92vh,900px);overflow:auto;border-radius:16px 16px 0 0;padding:14px var(--gutter-r) calc(env(safe-area-inset-bottom,0px) + 14px) var(--gutter-l);box-shadow:0 10px 40px rgba(0,0,0,.25);display:grid;gap:12px}
+@media (min-width:640px){.sh-box{border-radius:16px;padding:18px 20px}}
+.sh-head{display:flex;align-items:center;gap:10px}
+.sh-head h2{flex:1;margin:0;font:700 20px/1.3 var(--f-display)}
+.sh-sec{display:grid;gap:6px}
+.sh-lab{font:600 12.5px/1.3 var(--f-body);color:var(--muted)}
+.sh-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sh-row input[type=date]{flex:1 1 130px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.sh-inp{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.tog{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;white-space:nowrap}
+.tog[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.qk .tog{font-size:12.5px;padding:3px 10px;color:var(--muted)}
+.sh-checks{display:grid;gap:6px;font-size:14px}
+.sh-checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.sh-hint{margin:-6px 0 0;color:var(--muted);font-size:12px}
+.sh-foot{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px));background:var(--paper);display:flex;align-items:center;gap:10px;padding:10px 0 2px;border-top:1px solid var(--line)}
+.sh-foot span{flex:1;font:13px/1.4 var(--f-mono);color:var(--muted)}
+.sh-link{border:0;background:transparent;color:var(--accent);font-size:13px;cursor:pointer;justify-self:start;padding:0}
+body.pvw-open{overflow:hidden}
+.pvw{position:fixed;inset:0;z-index:45;background:#e9ece9;overflow:auto;-webkit-overflow-scrolling:touch}
+.pvw-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 8px) var(--gutter-r) 8px var(--gutter-l);background:#1b2320;color:#e3ebe7}
+.pvw-bar b{font-weight:600}
+.pvw-bar span{flex:1;font:12px var(--f-mono);color:#a9b8b1;min-width:120px}
+.pvw-bar .icon-btn{background:transparent;color:#e3ebe7;border-color:#4a5752}
+.pvw-tip{max-width:210mm;margin:10px auto 0;padding:0 var(--gutter-r) 0 var(--gutter-l);font-size:12.5px;color:#5d6b66}
+.pdoc{max-width:210mm;margin:10px auto 40px;background:#fff;color:#1b2320;padding:16mm 14mm;box-shadow:0 2px 16px rgba(0,0,0,.12);font:10.5pt/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media (max-width:640px){.pdoc{padding:18px 14px;margin:8px 8px 40px}}
+.pdoc a{color:#1f6f5c}
+.pdoc h1{font:700 19pt/1.25 "Gowun Batang",serif;margin:0 0 4px}
+.pdoc .psub{color:#5d6b66;font-size:9pt;margin:0 0 4px}
+.pdoc .pcond{color:#5d6b66;font-size:9pt;margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid #1f6f5c}
+.pdoc h2{font:700 13pt/1.3 "Gowun Batang",serif;margin:16px 0 6px;padding:3px 0;border-bottom:1px solid #cfd8d3;break-after:avoid}
+.pdoc h3{font-size:10.5pt;margin:10px 0 4px;color:#1f6f5c;break-after:avoid}
+.pi{padding:7px 0 9px;border-bottom:1px dashed #d6ddd9}
+.pi .pm{break-after:avoid;font:8.5pt/1.4 "IBM Plex Mono",monospace;color:#5d6b66;margin-bottom:3px;display:flex;flex-wrap:wrap;gap:2px 8px}
+.pi .pm b{font-family:"IBM Plex Sans KR",sans-serif;color:#1b2320}
+.pi .pm .tag{background:#e2eee9;color:#1f6f5c;border-radius:3px;padding:0 4px}
+.pi .pm .st{color:#c08a12}
+.pi .ptx{white-space:pre-wrap;overflow-wrap:anywhere}
+.pi .ptx blockquote{margin:2px 0;padding-left:8px;border-left:2px solid #cfd8d3;color:#5d6b66}
+.pi .ptx .sp-hide{background:none;color:inherit}
+.pi mark.hl{background:#f3d77a;color:inherit}
+.pi mark:not(.hl){background:none;color:inherit}
+.pi .pph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:5px}
+.pi .pph.one{grid-template-columns:minmax(0,1fr)}
+.pi .pph img{width:100%;height:auto;max-height:95mm;object-fit:contain;background:#f3f5f2;border-radius:3px;display:block;break-inside:avoid}
+.pi .pph.small{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pi .pph.small img{max-height:40mm}
+.pi .pweb{margin-top:4px;border-left:2px solid #1f6f5c;padding:2px 8px;font-size:9pt;color:#5d6b66}
+.pi .pweb b{color:#1b2320;display:block}
+.pi .pweb small{font-family:"IBM Plex Mono",monospace;color:#1f6f5c;overflow-wrap:anywhere}
+.pi .pfile{font-size:9pt;color:#5d6b66;margin-top:3px}
+.pi .pnote{margin-top:5px;background:#fbf4dc;border-radius:4px;padding:4px 8px;font-size:9pt}
+.pi .pnote b{color:#8a6a10}
+.pi .pnote div{white-space:pre-wrap;overflow-wrap:anywhere}
+.pdoc .pend{color:#5d6b66;text-align:center;font-size:9pt;margin-top:14px}
+@page{size:A4;margin:12mm 11mm}
+@media print{
+  body.pvw-open{overflow:visible;background:#fff}
+  body.pvw-open > :not(#pvw){display:none!important}
+  .pvw{position:static;overflow:visible;background:#fff}
+  .pvw-bar,.pvw-tip{display:none!important}
+  .pdoc{max-width:none;margin:0;padding:0;box-shadow:none}
+}
 </style>
 </head>
 <body>
@@ -256,6 +323,48 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
   <div class="cnt" id="lbCnt"></div>
 </div>
 
+<div class="sheet" id="pdfSheet" hidden role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
+  <div class="sh-box">
+    <div class="sh-head"><h2 id="pdfTitle">PDF 만들기</h2><button class="icon-btn" id="pdfX" type="button">닫기</button></div>
+    <div class="sh-sec"><div class="sh-lab">어디서</div><div class="sh-row" id="pdfSrc"></div></div>
+    <div class="sh-sec"><div class="sh-lab">기간</div>
+      <div class="sh-row"><input type="date" id="pdfFrom" aria-label="시작일"><span>~</span><input type="date" id="pdfTo" aria-label="끝날"></div>
+      <div class="sh-row qk" id="pdfQuick">
+        <button class="tog" type="button" data-q="day">보던 날</button><button class="tog" type="button" data-q="7">최근 7일</button>
+        <button class="tog" type="button" data-q="week">이번 주</button><button class="tog" type="button" data-q="30">최근 30일</button>
+        <button class="tog" type="button" data-q="month">이번 달</button><button class="tog" type="button" data-q="all">전체</button>
+      </div></div>
+    <div class="sh-sec"><label class="sh-lab" for="pdfInc">이 단어가 들어간 글만</label>
+      <input id="pdfInc" class="sh-inp" type="text" placeholder="예: 반도체, HBM  (비우면 전부)" autocomplete="off">
+      <div class="sh-row" id="pdfIncMode"><button class="tog" type="button" data-v="any">하나라도 있으면</button><button class="tog" type="button" data-v="all">모두 있어야</button></div></div>
+    <div class="sh-sec"><label class="sh-lab" for="pdfExc">이 단어가 들어간 글은 빼기</label>
+      <input id="pdfExc" class="sh-inp" type="text" placeholder="예: 광고, 이벤트, 코인" autocomplete="off"></div>
+    <p class="sh-hint">쉼표(,)로 여러 개. 글 내용·링크 제목·방 이름·내 메모에서 찾아요.</p>
+    <div class="sh-sec"><div class="sh-lab">사진</div>
+      <div class="sh-row" id="pdfPh"><button class="tog" type="button" data-v="on">넣기</button><button class="tog" type="button" data-v="off">빼기</button><button class="tog" type="button" data-v="only">사진 있는 글만</button></div>
+      <div class="sh-row" id="pdfPhSize"><button class="tog" type="button" data-v="big">크게</button><button class="tog" type="button" data-v="small">작게 (한 줄에 4장)</button></div></div>
+    <div class="sh-sec"><div class="sh-lab">순서</div>
+      <div class="sh-row" id="pdfSort"><button class="tog" type="button" data-v="old">오래된 순</button><button class="tog" type="button" data-v="new">최신 순</button><button class="tog" type="button" data-v="ch">날짜 안에서 방별</button></div></div>
+    <div class="sh-checks">
+      <label><input type="checkbox" id="pdfStar"> ★ 중요 표시한 글만</label>
+      <label><input type="checkbox" id="pdfNotes"> 형광펜·메모 같이 넣기</label>
+      <label><input type="checkbox" id="pdfWeb"> 링크 미리보기(제목·주소) 넣기</label>
+    </div>
+    <div class="sh-sec"><label class="sh-lab" for="pdfName">제목 (선택)</label>
+      <input id="pdfName" class="sh-inp" type="text" placeholder="비우면 '어디서 · 기간'으로 자동" autocomplete="off"></div>
+    <button class="sh-link" id="pdfDaily" type="button" hidden>이 날 기본 PDF 바로 받기 (예전 방식)</button>
+    <div class="sh-foot"><span id="pdfCount" aria-live="polite">…</span><button class="btn" id="pdfGo" type="button">미리보기 →</button></div>
+  </div>
+</div>
+<div class="pvw" id="pvw" hidden>
+  <div class="pvw-bar"><b>미리보기</b><span id="pvwInfo"></span>
+    <button class="icon-btn" id="pvwBack" type="button">← 조건 바꾸기</button>
+    <button class="btn" id="pvwPrint" type="button">PDF로 저장</button>
+    <button class="icon-btn" id="pvwX" type="button">닫기</button></div>
+  <p class="pvw-tip">'PDF로 저장'을 누르면 인쇄 창이 떠요 → 프린터(대상)를 <b>PDF로 저장</b>으로 고르고 저장. 아이폰은 인쇄 화면에서 공유(□↑) → 파일에 저장.</p>
+  <div class="pdoc" id="pdoc"></div>
+</div>
+
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -298,7 +407,7 @@ async function useRaw(raw){
 }
 
 // 새 화면이 올라갔는데 기기가 예전 화면을 저장해두고 있으면, 주소를 살짝 바꿔 새로 불러온다
-const VIEWER_VERSION = "50d92c8e0e7d";
+const VIEWER_VERSION = "74c19a19a97a";
 function needsUpdate(latest){
   if (!latest || latest === VIEWER_VERSION) return false;
   const tried = new URLSearchParams(location.search).get("v");
@@ -380,7 +489,6 @@ function switchSrc(mode, keepHash){
   srcMode = ch ? mode : "ms"; store.set(SRC_LS, srcMode);
   index = ch ? { updated: msIndex.updated, days: ch.days, channels: [] } : msIndex;
   dayCache.clear(); closeSearch(); closeCal();
-  $("pdfBtn").hidden = !!ch;
   document.querySelector(".brand").firstChild.textContent = ch ? "채널" : "Must See";
   initDates();
   const want = keepHash ? decodeURIComponent(location.hash.slice(1)) : "";
@@ -1082,11 +1190,248 @@ $("lb").addEventListener("touchend", e => {
   if (Math.abs(dx) > 50) (dx > 0 ? $("lbPv") : $("lbNx")).click();
 });
 
-// PDF
-$("pdfBtn").addEventListener("click", async () => {
+// ---------------------------------------------------------------- PDF 만들기
+// 조건(어디서·기간·포함/제외 단어·사진·★·메모)으로 글을 골라 미리보기 → 브라우저 인쇄 창에서 'PDF로 저장'
+const PDF_LS = "mustsee.pdfopt.v1";
+const pdfCache = new Map();
+const loadF = f => { if (!pdfCache.has(f)) pdfCache.set(f, openJSON(f)); return pdfCache.get(f); };
+const srcDefs = () => [{ key: "ms", name: "Must See", days: (msIndex && msIndex.days) || [] },
+  ...chList.map(c => ({ key: c.key, name: c.name, days: c.days || [] }))].filter(s => s.days.length);
+function segVal(id){ return $(id).querySelector('[aria-pressed="true"]')?.dataset.v; }
+function segSet(id, v){ for (const b of $(id).querySelectorAll(".tog")) b.setAttribute("aria-pressed", String(b.dataset.v === v)); }
+for (const id of ["pdfIncMode", "pdfPh", "pdfPhSize", "pdfSort"]){
+  $(id).addEventListener("click", e => { const b = e.target.closest(".tog"); if (!b) return; segSet(id, b.dataset.v); pdfChanged(); });
+}
+const splitKw = v => v.split(/[,，\n]/).map(x => x.trim().toLowerCase()).filter(Boolean);
+const unEnt = t => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+function pdfOpt(){
+  return {
+    srcs: [...$("pdfSrc").querySelectorAll('.tog[aria-pressed="true"]')].map(b => b.dataset.v),
+    from: $("pdfFrom").value, to: $("pdfTo").value,
+    inc: $("pdfInc").value, incMode: segVal("pdfIncMode") || "any", exc: $("pdfExc").value,
+    ph: segVal("pdfPh") || "on", phSize: segVal("pdfPhSize") || "big", sort: segVal("pdfSort") || "old",
+    star: $("pdfStar").checked, notes: $("pdfNotes").checked, web: $("pdfWeb").checked, name: $("pdfName").value.trim(),
+  };
+}
+function savePdfOpt(o){ store.set(PDF_LS, JSON.stringify({ inc: o.inc, incMode: o.incMode, exc: o.exc, ph: o.ph, phSize: o.phSize, sort: o.sort, star: o.star, notes: o.notes, web: o.web })); }
+function setRange(q){
+  const all = srcDefs().flatMap(s => s.days.map(d => d.date)).sort();
+  const last = all[all.length - 1] || todayStr(), first = all[0] || todayStr();
+  const base = cur.day && /^\d{4}-/.test(cur.day) ? cur.day : last;
+  let f = base, t = base;
+  if (q === "7"){ t = todayStr(); f = addDays(t, -6); }
+  else if (q === "30"){ t = todayStr(); f = addDays(t, -29); }
+  else if (q === "week"){ f = mondayOf(todayStr()); t = addDays(f, 6); }
+  else if (q === "month"){ t = todayStr(); f = t.slice(0, 8) + "01"; }
+  else if (q === "all"){ f = first; t = last; }
+  $("pdfFrom").value = f; $("pdfTo").value = t;
+  for (const b of $("pdfQuick").querySelectorAll(".tog")) b.setAttribute("aria-pressed", String(b.dataset.q === q));
+  pdfChanged();
+}
+$("pdfQuick").addEventListener("click", e => { const b = e.target.closest(".tog"); if (b) setRange(b.dataset.q); });
+for (const id of ["pdfFrom", "pdfTo"]) $(id).addEventListener("change", () => {
+  for (const b of $("pdfQuick").querySelectorAll(".tog")) b.setAttribute("aria-pressed", "false"); pdfChanged();
+});
+for (const id of ["pdfInc", "pdfExc", "pdfName"]) $(id).addEventListener("input", () => pdfChanged());
+for (const id of ["pdfStar", "pdfNotes", "pdfWeb"]) $(id).addEventListener("change", () => pdfChanged());
+
+function openPdfSheet(){
+  const box = $("pdfSrc"); box.textContent = "";
+  for (const s of srcDefs()){
+    const b = document.createElement("button"); b.type = "button"; b.className = "tog"; b.dataset.v = s.key; b.textContent = s.name;
+    b.setAttribute("aria-pressed", String(s.key === srcMode));
+    b.addEventListener("click", () => { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); pdfChanged(); });
+    box.append(b);
+  }
+  if (!box.querySelector('[aria-pressed="true"]') && box.firstChild) box.firstChild.setAttribute("aria-pressed", "true");
+  let o = {}; try { o = JSON.parse(store.get(PDF_LS) || "{}"); } catch {}
+  $("pdfInc").value = o.inc || ""; $("pdfExc").value = o.exc || ""; $("pdfName").value = "";
+  segSet("pdfIncMode", o.incMode || "any"); segSet("pdfPh", o.ph || "on"); segSet("pdfPhSize", o.phSize || "big"); segSet("pdfSort", o.sort || "old");
+  $("pdfStar").checked = !!o.star; $("pdfNotes").checked = o.notes !== false; $("pdfWeb").checked = o.web !== false;
+  const d = srcMode === "ms" && index.days.find(x => x.date === cur.day);
+  $("pdfDaily").hidden = !(d && d.pdf);
+  if (d) $("pdfDaily").textContent = `${fmtDay(d.date, true)} 기본 PDF 바로 받기 (예전 방식)`;
+  $("pdfSheet").hidden = false;
+  setRange("day");
+}
+const closePdfSheet = () => { $("pdfSheet").hidden = true; };
+$("pdfBtn").addEventListener("click", openPdfSheet);
+$("pdfX").addEventListener("click", closePdfSheet);
+$("pdfSheet").addEventListener("click", e => { if (e.target === $("pdfSheet")) closePdfSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ if (!$("pvw").hidden) closePvw(); else if (!$("pdfSheet").hidden) closePdfSheet(); } });
+
+/* 조건에 맞는 글 모으기 → [{date, src, it}] */
+async function gatherPdf(o, onProg){
+  const inc = splitKw(o.inc), exc = splitKw(o.exc);
+  let from = o.from || "0000", to = o.to || "9999"; if (from > to) [from, to] = [to, from];
+  const jobs = [];
+  for (const s of srcDefs()) if (o.srcs.includes(s.key)) for (const d of s.days) if (d.date >= from && d.date <= to) jobs.push([s, d]);
+  const out = []; let done = 0;
+  await Promise.all(jobs.map(async ([s, d]) => {
+    let data; try { data = await loadF(d.f); } catch { data = { items: [] }; }
+    for (const it of data.items){
+      if (o.star && !stars[it.id]) continue;
+      const hasPh = !!(it.photos && it.photos.length);
+      if (o.ph === "only" && !hasPh) continue;
+      if (inc.length || exc.length){
+        const n = notes[String(it.id)] || {};
+        const t = (unEnt((it.html || "").replace(/<[^>]+>/g, " ")) + " " + (it.web ? (it.web.title || "") + " " + (it.web.desc || "") : "") + " " +
+          (it.src?.name || "") + " " + (it.files || []).map(f => f.name).join(" ") + " " + (n.memo || "") + " " + (n.hl || []).map(h => h.memo || "").join(" ")).toLowerCase();
+        if (exc.some(k => t.includes(k))) continue;
+        if (inc.length && !(o.incMode === "all" ? inc.every(k => t.includes(k)) : inc.some(k => t.includes(k)))) continue;
+      }
+      out.push({ date: d.date, src: s, it });
+    }
+    done++; onProg && onProg(done, jobs.length);
+  }));
+  out.sort((a, b) => a.date.localeCompare(b.date) || (a.it.ts || 0) - (b.it.ts || 0) || String(a.it.id).localeCompare(String(b.it.id)));
+  if (o.sort === "new") out.reverse();
+  return { list: out, from, to };
+}
+let pdfTimer = null, pdfSeq = 0;
+function pdfChanged(){
+  clearTimeout(pdfTimer);
+  $("pdfCount").textContent = "세는 중…";
+  pdfTimer = setTimeout(async () => {
+    const seq = ++pdfSeq, o = pdfOpt();
+    if (!o.srcs.length){ $("pdfCount").textContent = "어디서를 하나 이상 고르세요"; return; }
+    const { list } = await gatherPdf(o);
+    if (seq !== pdfSeq) return;
+    const ph = o.ph === "off" ? 0 : list.reduce((n, x) => n + (x.it.photos || []).length, 0);
+    $("pdfCount").textContent = `${list.length.toLocaleString()}건` + (ph ? ` · 사진 ${ph.toLocaleString()}장` : "") + (list.length > 1500 || ph > 400 ? " · 많아서 느릴 수 있어요" : "");
+  }, 350);
+}
+
+const dotDay = s => s.replace(/-/g, ".");
+function pdfItem(x, o, multi){
+  const it = x.it, art = document.createElement("article"); art.className = "pi";
+  const m = document.createElement("div"); m.className = "pm";
+  if (multi && x.src.name !== it.src?.name){ const t = document.createElement("span"); t.className = "tag"; t.textContent = x.src.name; m.append(t); }
+  if (o.sort !== "ch"){ const nm = document.createElement("b"); nm.textContent = it.src?.name || ""; m.append(nm); }
+  const tm = document.createElement("span"); tm.textContent = (o.sort === "ch" ? "" : x.date.slice(5).replace("-", "/") + " ") + it.time; m.append(tm);
+  if (it.orig){ const t = document.createElement("span"); t.textContent = "원글 " + it.orig.slice(5).replace("-", "/"); m.append(t); }
+  const a = document.createElement("a"); a.href = it.link; a.textContent = "텔레그램"; m.append(a);
+  if (it.orig_link){ const a2 = document.createElement("a"); a2.href = it.orig_link; a2.textContent = "원문"; m.append(a2); }
+  if (stars[it.id]){ const st = document.createElement("span"); st.className = "st"; st.textContent = "★"; m.append(st); }
+  art.append(m);
+  const n = o.notes ? notes[String(it.id)] : null;
+  if (it.html){
+    const tx = document.createElement("div"); tx.className = "ptx";
+    tx.append(...clean(it.html).childNodes);
+    if (n) applyHl(tx, n.hl);
+    art.append(tx);
+  }
+  if (o.ph !== "off"){
+    const pics = [...(it.photos || [])];
+    for (const v of it.videos || []) if (v.thumb) pics.push(v.thumb);
+    if (pics.length){
+      const g = document.createElement("div"); g.className = "pph" + (o.phSize === "small" ? " small" : pics.length === 1 ? " one" : "");
+      for (const p of pics){ const img = document.createElement("img"); img.alt = ""; img.dataset.src = p.f; if (p.w && p.h){ img.width = p.w; img.height = p.h; } g.append(img); }
+      art.append(g);
+    }
+  }
+  for (const v of it.videos || []){ const d = document.createElement("div"); d.className = "pfile"; d.textContent = "▶ " + (v.kind === "sticker" ? "스티커" : "영상") + (v.dur ? ` ${Math.floor(v.dur / 60)}:${String(v.dur % 60).padStart(2, "0")}` : "") + " · 텔레그램에서 재생"; art.append(d); }
+  for (const f of it.files || []){ const d = document.createElement("div"); d.className = "pfile"; d.textContent = "📎 " + f.name; art.append(d); }
+  if (o.web && it.web && (it.web.title || it.web.desc)){
+    const w = document.createElement("div"); w.className = "pweb";
+    w.innerHTML = `<b>${esc(it.web.title || it.web.site || "")}</b><small>${esc(it.web.url)}</small>`;
+    art.append(w);
+  }
+  if (n){
+    const hm = (n.hl || []).filter(h => (h.memo || "").trim());
+    if (hm.length || (n.memo || "").trim()){
+      const b = document.createElement("div"); b.className = "pnote";
+      for (const h of hm){ const d = document.createElement("div"); d.innerHTML = `<b>형광펜 메모</b> “${esc(h.text.length > 80 ? h.text.slice(0, 80) + "…" : h.text)}” — ${esc(h.memo)}`; b.append(d); }
+      if ((n.memo || "").trim()){ const d = document.createElement("div"); d.innerHTML = `<b>내 메모</b> ${esc(n.memo)}`; b.append(d); }
+      art.append(b);
+    }
+  }
+  return art;
+}
+
+let pvwTitle = "";
+$("pdfGo").addEventListener("click", async () => {
+  const o = pdfOpt();
+  if (!o.srcs.length){ toast("어디서를 하나 이상 고르세요"); return; }
+  savePdfOpt(o);
+  const btn = $("pdfGo"); btn.disabled = true; btn.textContent = "모으는 중…";
+  try {
+    const { list, from, to } = await gatherPdf(o, (a, b) => { btn.textContent = `모으는 중… ${a}/${b}`; });
+    if (!list.length){ toast("조건에 맞는 글이 없어요"); return; }
+    const names = srcDefs().filter(s => o.srcs.includes(s.key)).map(s => s.name);
+    const range = from === to ? dotDay(from) : `${dotDay(from)} ~ ${dotDay(to)}`;
+    const title = o.name || `${names.join(" · ")} · ${range}`;
+    const doc = $("pdoc"); doc.textContent = "";
+    const h1 = document.createElement("h1"); h1.textContent = title; doc.append(h1);
+    const nPh = o.ph === "off" ? 0 : list.reduce((n, x) => n + (x.it.photos || []).length, 0);
+    const sub = document.createElement("p"); sub.className = "psub";
+    sub.textContent = `${o.name ? names.join(" · ") + " · " + range + " · " : ""}${list.length.toLocaleString()}건${nPh ? " · 사진 " + nPh + "장" : ""} · 만든 때 ${new Date().toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" })}`;
+    doc.append(sub);
+    const cond = [];
+    if (splitKw(o.inc).length) cond.push(`포함(${o.incMode === "all" ? "모두" : "하나라도"}): ${splitKw(o.inc).join(", ")}`);
+    if (splitKw(o.exc).length) cond.push(`제외: ${splitKw(o.exc).join(", ")}`);
+    if (o.star) cond.push("★ 중요만");
+    if (o.ph === "only") cond.push("사진 있는 글만"); else if (o.ph === "off") cond.push("사진 뺌");
+    const cp = document.createElement("p"); cp.className = "pcond"; cp.textContent = cond.length ? "조건 · " + cond.join(" · ") : "조건 없음 (기간 안 전체)"; doc.append(cp);
+    const multi = o.srcs.length > 1;
+    let lastDay = null, lastRoom = null;
+    const byDay = [];
+    for (const x of list){ if (!byDay.length || byDay[byDay.length - 1].date !== x.date) byDay.push({ date: x.date, items: [] }); byDay[byDay.length - 1].items.push(x); }
+    for (const g of byDay){
+      const h2 = document.createElement("h2"); h2.textContent = `${fmtDay(g.date, true)} · ${g.items.length}건`; doc.append(h2);
+      if (o.sort === "ch"){
+        const rooms = new Map();
+        for (const x of g.items){ const k = x.src.key + "|" + (x.it.src?.key || ""); if (!rooms.has(k)) rooms.set(k, []); rooms.get(k).push(x); }
+        for (const xs of rooms.values()){
+          const rn = xs[0].it.src?.name || "";
+          const h3 = document.createElement("h3"); h3.textContent = (multi && xs[0].src.name !== rn ? `[${xs[0].src.name}] ` : "") + rn + ` · ${xs.length}건`; doc.append(h3);
+          for (const x of xs) doc.append(pdfItem(x, o, false));
+        }
+      } else for (const x of g.items) doc.append(pdfItem(x, o, multi));
+    }
+    const end = document.createElement("p"); end.className = "pend"; end.textContent = "— 끝 —"; doc.append(end);
+    pvwTitle = (o.name || `MustSee_${names.join("_")}_${from === to ? from : from + "_" + to}`).replace(/[\\/:*?"<>|]/g, "_");
+    closePdfSheet();
+    $("pvw").hidden = false; document.body.classList.add("pvw-open"); $("pvw").scrollTop = 0;
+    $("pvwInfo").textContent = `${list.length.toLocaleString()}건${nPh ? " · 사진 " + nPh + "장" : ""}`;
+    loadPvwImages();
+  } catch (e) { toast("만들지 못했어요: " + (e.message || e)); }
+  finally { btn.disabled = false; btn.textContent = "미리보기 →"; }
+});
+
+/* 사진을 모두 풀어 넣은 뒤에야 인쇄 가능 */
+let pvwImgs = Promise.resolve();
+function loadPvwImages(){
+  const imgs = [...$("pdoc").querySelectorAll("img[data-src]")];
+  const pb = $("pvwPrint");
+  if (!imgs.length){ pvwImgs = Promise.resolve(); pb.disabled = false; pb.textContent = "PDF로 저장"; return; }
+  let i = 0, done = 0; pb.disabled = true; pb.textContent = `사진 0/${imgs.length}`;
+  const worker = async () => {
+    while (i < imgs.length){
+      const img = imgs[i++];
+      try { img.src = await blobURL(img.dataset.src, "image/jpeg"); await img.decode().catch(() => {}); } catch {}
+      done++; if (!$("pvw").hidden) pb.textContent = `사진 ${done}/${imgs.length}`;
+    }
+  };
+  pvwImgs = Promise.all(Array.from({ length: 6 }, worker)).then(() => { pb.disabled = false; pb.textContent = "PDF로 저장"; });
+}
+function closePvw(){ $("pvw").hidden = true; document.body.classList.remove("pvw-open"); $("pdoc").textContent = ""; }
+$("pvwX").addEventListener("click", closePvw);
+$("pvwBack").addEventListener("click", () => { closePvw(); $("pdfSheet").hidden = false; pdfChanged(); });
+$("pvwPrint").addEventListener("click", async () => {
+  await pvwImgs;
+  const t0 = document.title; document.title = pvwTitle;
+  const back = () => { document.title = t0; window.removeEventListener("afterprint", back); };
+  window.addEventListener("afterprint", back);
+  window.print();
+  setTimeout(back, 60000);
+});
+
+// 예전 방식: 그날 미리 만들어 둔 PDF 바로 받기 (Must See만)
+$("pdfDaily").addEventListener("click", async () => {
   const d = index.days.find(x => x.date === cur.day);
-  if (!d){ toast("PDF는 날짜를 고른 뒤 받을 수 있어요"); return; }
-  const btn = $("pdfBtn"); btn.disabled = true; btn.textContent = "PDF 준비 중…";
+  if (!d || !d.pdf) return;
+  const btn = $("pdfDaily"); btn.disabled = true; const t = btn.textContent; btn.textContent = "PDF 준비 중…";
   try {
     const bytes = await open(await fetchBin(d.pdf));
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
@@ -1095,7 +1440,7 @@ $("pdfBtn").addEventListener("click", async () => {
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     toast(`${fmtDay(d.date, true)} PDF를 저장했어요`);
   } catch (e) { toast("PDF를 불러오지 못했어요. 잠시 후 다시 눌러주세요."); }
-  finally { btn.disabled = false; btn.textContent = "PDF"; }
+  finally { btn.disabled = false; btn.textContent = t; }
 });
 
 // 검색
