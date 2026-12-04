@@ -47,6 +47,8 @@ SNIPPET_LEN = 700
 POLL_SEC = 60           # 놓친 메시지 이어 읽기 간격 (텔레그램이 채널 업데이트를 안 보내 줄 때가 있어 직접 확인)
 MS_QUIET = 60           # Must See: 마지막 글 뒤 이만큼 조용하면 실행
 MS_GAP = 300            # Must See: 실행 사이 최소 간격
+CH_GAP = 3 * 3600       # 채널 모음(Must See '채널'): 새 글이 있으면 마지막 실행 3시간 뒤에 실행 (GitHub Actions 시간 아끼기)
+CH_POLL = 300           # 채널 모음 새 글 확인 간격
 
 ST = {"state": "시작", "at": "", "kw_sent": 0, "kw_last": "", "kw_chats": 0, "ms_events": 0, "ms_runs": 0,
       "ms_last": "", "ms_code": None, "err": ""}
@@ -312,6 +314,7 @@ class Live:
         self.ms_ent = None
         self.ms_pending, self.ms_last_ev, self.ms_last_run = False, 0.0, 0.0
         self.ms_sig = None
+        self.ch_last, self.ch_pending = {}, False      # 채널 모음: 방별 마지막으로 본 글 번호
         self.apply_conf(srv)
 
     def apply_conf(self, srv):
@@ -419,6 +422,21 @@ class Live:
             log("Must See 변화 감지 (확인)")
         self.ms_sig = sig
 
+    async def ch_check(self):
+        """채널 모음 방들에 새 글이 있는지 (가장 최근 글 번호만 봄)"""
+        for cid in self.srv.get("ch_chats") or []:
+            try:
+                s = str(abs(int(cid)))
+                ent = await self.client.get_entity(PeerChannel(int(s[3:]) if s.startswith("100") and len(s) > 10 else int(s)))
+                msgs = await self.client.get_messages(ent, limit=1)
+            except Exception as x:
+                log("채널 모음 확인 실패", cid, type(x).__name__)
+                continue
+            top = msgs[0].id if msgs else 0
+            if cid in self.ch_last and top > self.ch_last[cid]:
+                self.ch_pending = True
+            self.ch_last[cid] = max(top, self.ch_last.get(cid, 0))
+
     def run_must_see(self):
         sync = fetch_bin(self.box, "data/sync.bin")
         if not sync.get("run"):
@@ -430,6 +448,7 @@ class Live:
 
     async def loop(self):
         t_poll = t_conf = time.time()
+        t_ch = 0.0
         while True:
             await asyncio.sleep(10)
             t = time.time()
@@ -448,6 +467,23 @@ class Live:
                     save_status(ms_code=str(e)[:120])
                     log("Must See 실행 실패", e)
                     self.ms_pending, self.ms_last_run = True, t + 600
+            # 채널 모음: 새 글이 있고 마지막 실행 3시간 지났으면 실행 (Must See 글로 실행될 때도 같이 모아짐)
+            if t - t_ch >= CH_POLL:
+                t_ch = t
+                try:
+                    await self.ch_check()
+                except Exception as e:
+                    log("채널 모음 확인 실패", e)
+            if self.ch_pending and not self.ms_pending and t - self.ms_last_run >= CH_GAP:
+                self.ch_pending = False
+                self.ms_last_run = t
+                try:
+                    code = await asyncio.to_thread(self.run_must_see)
+                    ST["ms_runs"] += 1
+                    save_status(ms_last=now().strftime("%m-%d %H:%M") + " (채널)", ms_code=code)
+                    log("채널 모음 실행", code)
+                except Exception as e:
+                    log("채널 모음 실행 실패", e)
             if t - t_poll >= POLL_SEC:
                 t_poll = t
                 try:

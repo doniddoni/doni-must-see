@@ -37,7 +37,7 @@ import gh_sched as S  # noqa: E402
 import watch as W  # noqa: E402
 import naver as NV  # noqa: E402
 
-VERSION = "2026-12-01.1"
+VERSION = "2026-12-04.1"
 KST = timezone(timedelta(hours=9))
 HOME = Path(os.environ.get("DONI_HOME", "/opt/doni-live"))
 WORK = HOME / "push"
