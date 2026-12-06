@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-07 03:05",
+ "version": "2026-12-04.1",
+ "intra": {
+  "US2Y": 1143
+ },
+ "intra_date": "2026-12-06",
+ "events": 9,
+ "hot": false,
+ "actuals": 0,
+ "error": "",
+ "alert_conf": "ok",
+ "watching": 56,
+ "tg": {
+  "state": "연결됨",
+  "at": "2026-12-07 03:05",
+  "kw_sent": 1,
+  "kw_chats": 3,
+  "ms_events": 8,
+  "ms_runs": 8,
+  "ms_last": "12-06 18:37 (채널)",
+  "ms_code": 204,
+  "err": ""
+ },
+ "sched": {
+  "auth": {
+   "doniddoni/research-automation": "ok",
+   "doniddoni/telegram-keyword-monitor": "ok"
+  },
+  "today": {},
+  "fail": {},
+  "jobs": 12
+ },
+ "naver": {
+  "ok": 31,
+  "err": "",
+  "at": "03:05"
+ }
+}
